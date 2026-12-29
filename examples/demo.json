@@ -1,0 +1,123 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2024-06-10T08:00:00Z",
+      "endTime": "2024-06-10T13:00:00Z",
+      "visit": {
+        "topCandidate": {
+          "placeLocation": {
+            "latLng": "48.86,2.35"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-10T13:00:00Z",
+      "endTime": "2024-06-10T17:00:00Z",
+      "activity": {
+        "start": {
+          "latLng": "48.86,2.35"
+        },
+        "end": {
+          "latLng": "50.85,4.35"
+        },
+        "distanceMeters": 310000,
+        "topCandidate": {
+          "type": "IN_TRAIN"
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-11T08:00:00Z",
+      "endTime": "2024-06-11T13:00:00Z",
+      "visit": {
+        "topCandidate": {
+          "placeLocation": {
+            "latLng": "50.85,4.35"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-11T13:00:00Z",
+      "endTime": "2024-06-11T17:00:00Z",
+      "activity": {
+        "start": {
+          "latLng": "50.85,4.35"
+        },
+        "end": {
+          "latLng": "52.37,4.90"
+        },
+        "distanceMeters": 210000,
+        "topCandidate": {
+          "type": "IN_TRAIN"
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-12T08:00:00Z",
+      "endTime": "2024-06-12T13:00:00Z",
+      "visit": {
+        "topCandidate": {
+          "placeLocation": {
+            "latLng": "52.37,4.90"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-12T13:00:00Z",
+      "endTime": "2024-06-12T17:00:00Z",
+      "activity": {
+        "start": {
+          "latLng": "52.37,4.90"
+        },
+        "end": {
+          "latLng": "50.94,6.96"
+        },
+        "distanceMeters": 265000,
+        "topCandidate": {
+          "type": "IN_TRAIN"
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-13T08:00:00Z",
+      "endTime": "2024-06-13T13:00:00Z",
+      "visit": {
+        "topCandidate": {
+          "placeLocation": {
+            "latLng": "50.94,6.96"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-13T13:00:00Z",
+      "endTime": "2024-06-13T17:00:00Z",
+      "activity": {
+        "start": {
+          "latLng": "50.94,6.96"
+        },
+        "end": {
+          "latLng": "48.86,2.35"
+        },
+        "distanceMeters": 500000,
+        "topCandidate": {
+          "type": "IN_TRAIN"
+        }
+      }
+    },
+    {
+      "startTime": "2024-06-14T08:00:00Z",
+      "endTime": "2024-06-14T13:00:00Z",
+      "visit": {
+        "topCandidate": {
+          "placeLocation": {
+            "latLng": "48.86,2.35"
+          }
+        }
+      }
+    }
+  ]
+}

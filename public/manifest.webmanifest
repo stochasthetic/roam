@@ -1,0 +1,1 @@
+{"id": "./", "name": "Roam \u00b7 Travel atlas", "short_name": "Roam", "display": "standalone", "scope": "./", "start_url": "./", "theme_color": "#103e37", "background_color": "#faf9f4", "icons": [{"src": "./192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./512.png", "sizes": "512x512", "type": "image/png"}]}
