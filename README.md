@@ -71,3 +71,7 @@ Bundled overview maps work without external tiles. For more detail the MapLibre 
 - Optional layers use [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Protomaps](https://protomaps.com/), [EOX Sentinel-2 cloudless](https://s2maps.eu/) and [Terrarium elevation](https://registry.opendata.aws/terrain-tiles/). Retain applicable credits when sharing.
 
 Roam is an independent project. Google Maps and Timeline belong to Google.
+
+## License
+
+The original Roam code is available under the [MIT License](LICENSE). Third-party data, imagery, fonts and dependencies retain their own licenses and attribution requirements. See Maps and credits above.
