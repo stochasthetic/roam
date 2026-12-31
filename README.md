@@ -42,7 +42,11 @@ In Google Maps, tap your profile picture → **Your Timeline** and check a day y
 - **[Android](https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DAndroid)** · Open the phone’s **Settings → Location → Location services → Timeline → Export Timeline data → Continue**. Pick a local folder and tap **Save**. Wait for “Export complete”.
 - **[iPhone or iPad](https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DiOS)** · Open **Google Maps → profile picture → Settings → Location & Privacy → Export Timeline data → Save to Files**. Pick a local folder and tap **Save**. Look for `location-history.json`. Apple export formats vary. Some files may yield only partial results.
 
-Transfer the JSON privately to your computer using a cable or AirDrop, for example. Keep the original safe. In the normal app choose **Import JSON** on the empty screen, the upload icon, or **More → Import**. Choose the JSON and wait for the added/updated count. The browser sends the file to the Python server on this computer.
+**Desktop or laptop** · [Google Maps on a computer](https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DDesktop) cannot export current Timeline history. If you already have supported JSON, skip the phone steps. Otherwise use your phone to export it.
+
+**Browser edition** · On the same phone, open [Roam](https://roam.stochasthetic.com/), choose Import and select the saved JSON. For a larger screen, transfer the file privately by USB or AirDrop and import it on your computer. Browser records do not sync. Choose Trips → a trip → Make video → Preview, then reopen Make video → Save video.
+
+**Self-hosted edition** · Transfer the JSON privately to your computer using a cable or AirDrop, for example. Keep the original safe. In the normal app choose **Import JSON** on the empty screen, the upload icon, or **More → Import**. Choose the JSON and wait for the added/updated count. The browser sends the file to the Python server on this computer.
 
 The main input is Android Timeline JSON with `semanticSegments`. Lists of visits and activities and older `timelineObjects` have partial support. Encrypted backups and raw signals alone won't produce a replay. Optional [Takeout](https://takeout.google.com/) ZIPs can add supported photo locations, reviews, labels and saved places to Library. These entries alone cannot create a journey.
 

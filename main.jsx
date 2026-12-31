@@ -1,3 +1,4 @@
+import { TimelineGuide } from "./TimelineGuide";
 import "./fonts.css";
 import { Journal } from "./Journal";
 import { discover, modeName } from "./trips";
@@ -1071,10 +1072,8 @@ function App({ map, initial, availability }) {
               )
             ) : panel === "Import" ? (
               <>
-                <p>
-                  On Android, open Settings → Location → Location services →
-                  Timeline → Export Timeline data. Choose the saved JSON below.
-                </p>
+                <TimelineGuide />
+                <h3>Choose your file</h3>
                 <p>
                   {web ? (
                     "JSON and Takeout ZIP files are processed and saved in this browser only. Up to 128 MiB per file and extracted JSON. Reimports update matches. Keep your original export. Clear records under More."
@@ -1087,6 +1086,7 @@ function App({ map, initial, availability }) {
                   )}
                 </p>
                 <input
+                  aria-label="Timeline JSON or Takeout ZIP"
                   type="file"
                   multiple
                   accept=".zip,.json"

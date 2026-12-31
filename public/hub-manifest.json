@@ -2,7 +2,7 @@
   "id": "roam",
   "name": "Roam",
   "description": "Replay your travels, explore trips and make short travel films.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "url": "./",
   "icon": "./192.png",
   "install": "./#install",
