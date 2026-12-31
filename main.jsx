@@ -536,7 +536,7 @@ function App({ map, initial, availability }) {
         </select>
       </label>
       {loading && <small role="status">Loading {style.toLowerCase()}…</small>}
-      {enhanced && (
+      {enhanced && !loading && (
         <div className="satellite-info">
           <p role="status">
             {pendingDetail
