@@ -2,9 +2,11 @@
 
 Turn Google Maps Timeline into an interactive travel journal and a short animated map video on your computer. Explore a year, pick a round trip or choose your own dates. No map API key or Roam account required.
 
+[Open Roam](https://roam.stochasthetic.com/) · [Try the sample trip](https://roam.stochasthetic.com/#demo) · [Product guide](https://stochasthetic.com/roam/) · [Browser storage and limits](#browser-edition)
+
 ![An invented train journey from Paris through Brussels, Amsterdam and Cologne](docs/demo.jpg)
 
-**Keep your Timeline private.** Download the code to your computer. Keep exports outside the checkout. Never attach them to an AI chat, GitHub issue or online demo. You can try everything with the fictional trip above before importing your own history.
+**Keep your Timeline private.** Use the browser edition for local processing or download the code and keep exports outside the checkout. Never attach them to an AI chat, GitHub issue or online demo. You can try everything with the fictional trip above before importing your own history.
 
 ## Copy this into Claude Code, Codex or another local coding assistant
 
