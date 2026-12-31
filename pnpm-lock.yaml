@@ -17,6 +17,9 @@ importers:
       '@protomaps/basemaps':
         specifier: ^5.7.2
         version: 5.7.2
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(react@19.3.1)
