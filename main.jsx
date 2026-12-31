@@ -1,3 +1,4 @@
+import { extent, region, localDetail, downloadRegion } from "./satellite.js";
 import { TimelineGuide } from "./TimelineGuide";
 import "./fonts.css";
 import { Journal } from "./Journal";
@@ -25,6 +26,7 @@ import React, { useState as state, useMemo, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   imagery,
+  mapUrl,
   loadFilmCities,
   month,
   counter,
@@ -89,7 +91,11 @@ function App({ map, initial, availability }) {
     [duration, length] = state(24),
     [speed, rate] = state(1);
   const [panel, open] = state(
-      location.hash === "#install" ? "Install Roam" : "",
+      location.hash === "#install"
+        ? "Install Roam"
+        : location.hash === "#import"
+          ? "Import"
+          : "",
     ),
     [view, move] = state(fit),
     [progress, seek] = state(0),
@@ -180,6 +186,50 @@ function App({ map, initial, availability }) {
     (style === "Satellite" && !availability.satellite) ||
     (style === "Terrain" && !availability.terrain);
   const loading = !useGL && style !== "Atlas" && layer?.style !== style;
+  const box = useMemo(() => extent(track.legs), [track]);
+  const area = useMemo(() => region(box), [box]);
+  const [detailState, setDetail] = state(null);
+  const [onlineRequest, requestOnline] = state(null);
+  const enhanced = web && !useGL && style === "Satellite" && n > 0;
+  const detail =
+    enhanced && detailState?.box === box ? detailState.image : null;
+  const pendingDetail =
+    enhanced && (detailState?.box !== box || detailState.pending);
+  useEffect(() => {
+    if (!enhanced) {
+      setDetail(null);
+      requestOnline(null);
+      return;
+    }
+    const abort = new AbortController();
+    const online = onlineRequest === box && area;
+    setDetail((old) => ({
+      box,
+      pending: true,
+      image: old?.box === box ? old.image : null,
+    }));
+    const job = online
+      ? downloadRegion(
+          area,
+          AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]),
+        )
+      : localDetail(box, mapUrl, abort.signal);
+    job
+      .then((image) => {
+        if (!abort.signal.aborted) setDetail({ box, image, pending: false });
+      })
+      .catch(() => {
+        if (!abort.signal.aborted)
+          setDetail((old) => ({
+            box,
+            image: old?.image,
+            pending: false,
+            error: true,
+          }));
+      });
+    return () => abort.abort();
+  }, [enhanced, box, area, onlineRequest]);
+
   const appearance = useMemo(
     () => ({
       style: loading ? "Atlas" : style,
@@ -187,10 +237,11 @@ function App({ map, initial, availability }) {
       motion,
       camera,
       duration,
+      detail,
       raster:
         useGL || loading || style === "Atlas" ? null : layer?.images || null,
     }),
-    [style, dark, motion, camera, duration, layer, loading, useGL],
+    [style, dark, motion, camera, duration, layer, loading, useGL, detail],
   );
 
   useEffect(() => {
@@ -485,6 +536,47 @@ function App({ map, initial, availability }) {
         </select>
       </label>
       {loading && <small role="status">Loading {style.toLowerCase()}…</small>}
+      {enhanced && (
+        <div className="satellite-info">
+          <p role="status">
+            {pendingDetail
+              ? onlineRequest === box
+                ? "Loading NASA region…"
+                : "Loading the offline satellite pack (24 MiB on first use)…"
+              : detailState?.error
+                ? "Extra detail unavailable. Using the last available map."
+                : detail?.url
+                  ? "NASA region ready for preview and export."
+                  : "Offline satellite pack ready for preview and export."}
+          </p>
+          {area && onlineRequest !== box && (
+            <>
+              <p>
+                Optional regional detail sends a broad map area and your IP
+                address to NASA GIBS. Your file and individual stops stay here.
+                Applies to this selection only.
+              </p>
+              <button
+                disabled={pendingDetail}
+                onClick={() => requestOnline(box)}
+              >
+                Load NASA region
+              </button>
+            </>
+          )}
+          {(!area || detail?.url) && (
+            <p>
+              Blue Marble is an overview map. For sharper close-ups, use Atlas
+              or select Fixed overview.
+            </p>
+          )}
+          {onlineRequest === box && (
+            <button onClick={() => requestOnline(null)}>
+              Use offline pack
+            </button>
+          )}
+        </div>
+      )}
       {needsLegacyRaster && useGL && style !== "Atlas" && (
         <small role="status">
           {style} archive unavailable on server — showing Atlas vector map.
@@ -751,7 +843,7 @@ function App({ map, initial, availability }) {
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
           </a>{" "}
-          CC BY 4.0
+          CC BY 4.0{style === "Satellite" && " · NASA Blue Marble / GIBS"}
         </address>
         {(msg || loading) && (
           <output>{msg || "Loading " + style.toLowerCase() + "…"}</output>
@@ -778,8 +870,9 @@ function App({ map, initial, availability }) {
                 {mapOptions}
                 <p>
                   Auto zoom follows your route and pulls back at the end.
-                  Built-in maps use local images. Optional tile archives add
-                  detail.
+                  {web
+                    ? "Satellite downloads the same offline pack for every trip. Regional detail is optional."
+                    : "Built-in maps use local images. Optional tile archives add detail."}
                 </p>
                 <button className="mint" onClick={() => open("")}>
                   Done
@@ -1047,7 +1140,13 @@ function App({ map, initial, availability }) {
                   {panel === "Make video" && (
                     <button
                       className="mint"
-                      disabled={!n || e?.kind !== "Trip" || !!busy || loading}
+                      disabled={
+                        !n ||
+                        e?.kind !== "Trip" ||
+                        !!busy ||
+                        loading ||
+                        pendingDetail
+                      }
                       onClick={save}
                     >
                       <Download />

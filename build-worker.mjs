@@ -13,7 +13,8 @@ const LAZY_SOURCE_FILES = new Set([
 const lazyDests = new Set();
 for (const [file, dest] of Object.entries(maps)) {
   fs.renameSync("dist/" + file, "dist/" + dest);
-  if (LAZY_SOURCE_FILES.has(file)) lazyDests.add(dest);
+  if (LAZY_SOURCE_FILES.has(file) || /^(earth|south)-/.test(file))
+    lazyDests.add(dest);
 }
 
 const files = [

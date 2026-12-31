@@ -87,3 +87,9 @@ The original Roam code is available under the [MIT License](LICENSE). Third-part
 Run `pnpm build:web` for a standalone static build. Serve only `dist/` on a dedicated HTTPS origin. The Pages redirect and discovery links are specific to Stochasthetic. The private Python build remains available with `pnpm build`.
 
 The browser edition reads JSON or selected JSON entries in Takeout ZIPs in a worker and stores records in IndexedDB. Files and extracted JSON are limited to 128 MiB each, and available memory may impose a lower limit. Use trusted exports. Keep the original safe. Clearing site data can lose the atlas. More → Clear local atlas deletes the imported records in this browser. Demo mode uses a separate fictional trip. No server sync or optional map archives are included. Review downloaded videos for sensitive places before sharing.
+
+### Satellite imagery in the browser edition
+
+Satellite uses NASA Blue Marble Shaded Relief with Bathymetry via [NASA GIBS](https://www.earthdata.nasa.gov/platforms/gibs). The first use with a trip requests the same additional 24 MiB pack for everyone. Roam crops it on your device for both playback and video. The world mosaic is 16,384 pixels wide. South Asia has an additional 8,192-pixel mosaic covering a smaller area. The service worker caches these files when space permits.
+
+For a smaller trip, **Make video → Map style → Satellite → Load NASA region** optionally requests a broad, rounded map square from NASA GIBS. NASA sees your IP address and the requested region. No file, dates, exact stops or route geometry are sent. This selection is not saved. Use the offline pack to avoid regional requests. For city-scale journeys, try Atlas or Fixed overview. Blue Marble does not resolve individual buildings.

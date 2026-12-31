@@ -753,3 +753,12 @@ section .distance {
 .timeline-guide ol { padding-left: 1.3rem; font-size: 14px; line-height: 1.55; }
 .timeline-guide li + li { margin-top: 8px; }
 .timeline-guide p { font-size: 14px; }
+.satellite-info {padding:10px 14px 14px;border:var(--line);border-radius:14px}
+.satellite-info p {margin:6px 0 10px}
+.satellite-info button {min-height:44px}
+@media (max-width: 560px) {
+  header strong {font-size: clamp(16px, 5vw, 21px); white-space: nowrap;gap:6px}
+  header button {padding:0 8px;white-space:nowrap}
+  footer {bottom:38px}
+  address {left:5px;text-align:center}
+}

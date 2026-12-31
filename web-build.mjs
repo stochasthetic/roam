@@ -3,7 +3,7 @@ const hub = JSON.parse(fs.readFileSync("dist/hub-manifest.json"));
 delete hub.health;
 fs.writeFileSync("dist/hub-manifest.json", JSON.stringify(hub));
 const policy =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data: https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 fs.writeFileSync(
   "dist/_headers",
   `/*

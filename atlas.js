@@ -39,7 +39,7 @@ export const counter = (m) =>
   (m / 1000).toLocaleString("en-US", {
     maximumFractionDigits: m < 1000 ? 1 : 0,
   });
-const mapUrl = (file) => "./" + (__MAP_FILES__[file] || file);
+export const mapUrl = (file) => "./" + (__MAP_FILES__[file] || file);
 const imageryCache = new Map();
 export async function imagery(style) {
   if (style === "Atlas") return null;
@@ -252,6 +252,7 @@ export function renderer(
   {
     dark = false,
     raster = null,
+    detail = null,
     style = "Atlas",
     motion = "Arrow",
     camera = "Fixed",
@@ -351,6 +352,8 @@ export function renderer(
       b.imageSmoothingQuality = "high";
       // Both rasters are EPSG:3857. Crop source rectangles to the visible viewport.
       drawCropped(raster[0], -180, -180, 360, 360);
+      if (detail && !detail.south && !detail.url)
+        drawCropped(detail.image, detail.x, detail.y, detail.side, detail.side);
       const unit = 1 / 111319.49079327358;
       drawCropped(
         raster[1],
@@ -359,6 +362,8 @@ export function renderer(
         6112572 * unit,
         5732846 * unit,
       );
+      if (detail && (detail.south || detail.url))
+        drawCropped(detail.image, detail.x, detail.y, detail.side, detail.side);
       b.fillStyle = dark
         ? style === "Terrain"
           ? "#071e31ae"
@@ -639,6 +644,11 @@ export function renderer(
             scale,
             Math.min(
               scale * (camera === "Close" ? 28 : 12),
+              // Avoid magnifying the source beyond recognition on automatic passes.
+              detail
+                ? (detail.image.width / detail.side) *
+                    (camera === "Close" ? 5 : 2.5)
+                : Infinity,
               (w * view.z) / (camera === "Close" ? 0.27 : 0.7),
             ),
           ),
