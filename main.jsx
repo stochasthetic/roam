@@ -59,7 +59,20 @@ const fit = { x: 0, y: 0, z: 1 },
     end: "",
   };
 const time = (s) => "0:" + String(Math.floor(s)).padStart(2, "0");
+const web = import.meta.env.MODE === "browser";
+const demoMode = web && location.hash === "#demo";
+function switchAtlas(demo) {
+  history.replaceState(null, "", demo ? "#demo" : location.pathname);
+  location.reload();
+}
 const fetchRows = async () => {
+  if (web) {
+    const { localAtlas, fictionalRows } = await import("./browser-atlas.js");
+    const rows = await (demoMode ? fictionalRows() : localAtlas("load"));
+    return rows.map((x) =>
+      x.kind === "Trip" ? { ...x, title: modeName(x.title) } : x,
+    );
+  }
   let r = await fetch("./events");
   if (!r.ok) throw Error();
   return (await r.json()).map((x) =>
@@ -327,7 +340,10 @@ function App({ map, initial, availability }) {
     function step(now) {
       let dt = Math.max(0, now - last);
       last = now;
-      const next = Math.min(1, progressRef.current + (dt * speed) / 1000 / duration);
+      const next = Math.min(
+        1,
+        progressRef.current + (dt * speed) / 1000 / duration,
+      );
       applyProgress(next, true);
       if (next >= 1) {
         seek(1);
@@ -369,12 +385,18 @@ function App({ map, initial, availability }) {
       failed = 0;
     for (let file of files) {
       try {
-        let res = await fetch("./import", {
-          method: "POST",
-          body: file,
-          headers: { "X-File": file.name.replace(/[^ -~]/g, "_") },
-        });
-        let data = await res.json();
+        let data;
+        if (web) {
+          const { localAtlas } = await import("./browser-atlas.js");
+          data = await localAtlas("import", file);
+        } else {
+          let res = await fetch("./import", {
+            method: "POST",
+            body: file,
+            headers: { "X-File": file.name.replace(/[^ -~]/g, "_") },
+          });
+          data = await res.json();
+        }
         added += data.added;
         updated += data.updated;
       } catch {
@@ -612,7 +634,7 @@ function App({ map, initial, availability }) {
             )}
           </section>
         ) : (
-          <section>
+          <section className={web ? "web-start" : ""}>
             <h2>
               {trips.length ? "No matching trips" : "Import your Timeline"}
             </h2>
@@ -623,6 +645,11 @@ function App({ map, initial, availability }) {
             >
               {trips.length ? "Reset filters" : "Import JSON"}
             </button>
+            {web && !rows.length && (
+              <button className="mint" onClick={() => switchAtlas(true)}>
+                Try sample trip
+              </button>
+            )}
           </section>
         )}
         <aside>
@@ -749,7 +776,9 @@ function App({ map, initial, availability }) {
               <>
                 {mapOptions}
                 <p>
-                  Auto zoom follows your route and pulls back at the end. Built-in maps use local images. Optional tile archives add detail.
+                  Auto zoom follows your route and pulls back at the end.
+                  Built-in maps use local images. Optional tile archives add
+                  detail.
                 </p>
                 <button className="mint" onClick={() => open("")}>
                   Done
@@ -779,6 +808,43 @@ function App({ map, initial, availability }) {
                     {x}
                   </button>
                 ))}
+                {web && (
+                  <>
+                    <a className="row" href="https://stochasthetic.com/roam/">
+                      About Roam ↗
+                    </a>
+                    <button
+                      className="row"
+                      onClick={() => switchAtlas(!demoMode)}
+                    >
+                      {demoMode ? "Exit demo" : "Try sample trip"}
+                    </button>
+                    {!demoMode && rows.length > 0 && (
+                      <button
+                        className="row"
+                        disabled={!!busy}
+                        onClick={async () => {
+                          if (
+                            !confirm(
+                              "Delete all imported Roam records in this browser? Keep your original export. This cannot be undone.",
+                            )
+                          )
+                            return;
+                          try {
+                            const { localAtlas } =
+                              await import("./browser-atlas.js");
+                            await localAtlas("clear");
+                            location.reload();
+                          } catch {
+                            say("Could not clear this atlas.");
+                          }
+                        }}
+                      >
+                        Clear local atlas
+                      </button>
+                    )}
+                  </>
+                )}
                 <p>
                   Private atlas · Roam{" "}
                   {
@@ -816,7 +882,9 @@ function App({ map, initial, availability }) {
                   </p>
                 )}
                 <p>
-                  Keep the local server running on this device.
+                  {web
+                    ? "Keep your original export. Browser storage is specific to this device and can be cleared."
+                    : "Keep the local server running on this device."}
                 </p>
               </>
             ) : panel === "Replay settings" || panel === "Make video" ? (
@@ -988,7 +1056,19 @@ function App({ map, initial, availability }) {
                 </div>
               </>
             ) : panel === "Import" && availability.demo ? (
-              <p>Read-only demo. Stop it and run pnpm start to import your own Timeline.</p>
+              web ? (
+                <>
+                  <p>This fictional trip is separate from your data.</p>
+                  <button className="mint" onClick={() => switchAtlas(false)}>
+                    Exit demo
+                  </button>
+                </>
+              ) : (
+                <p>
+                  Read-only demo. Stop it and run pnpm start to import your own
+                  Timeline.
+                </p>
+              )
             ) : panel === "Import" ? (
               <>
                 <p>
@@ -996,9 +1076,15 @@ function App({ map, initial, availability }) {
                   Timeline → Export Timeline data. Choose the saved JSON below.
                 </p>
                 <p>
-                  Select Timeline JSON or Maps Takeout ZIPs. Existing matches
-                  are skipped or updated on your private server. Photos, reviews
-                  and saved places stay separate from trips.
+                  {web ? (
+                    "JSON and Takeout ZIP files are processed and saved in this browser only. Up to 128 MiB per file and extracted JSON. Reimports update matches. Keep your original export. Clear records under More."
+                  ) : (
+                    <>
+                      Select Timeline JSON or Maps Takeout ZIPs. Existing
+                      matches are skipped or updated on your private server.
+                      Photos, reviews and saved places stay separate from trips.
+                    </>
+                  )}
                 </p>
                 <input
                   type="file"
@@ -1092,7 +1178,7 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
     .catch(() => {});
 }
 
-Promise.all([atlas(), fetchRows(), probeArchives()])
+Promise.all([atlas(), fetchRows(), web ? { demo: demoMode } : probeArchives()])
   .then(([map, rows, availability]) => {
     const boundaries = buildBoundariesGeoJSON(map.worldTopo, map.statesCoords);
     map.countriesGeoJSON = boundaries.countriesGeoJSON;
@@ -1110,7 +1196,9 @@ Promise.all([atlas(), fetchRows(), probeArchives()])
       <article>
         <h2>Reconnect to Roam</h2>
         <p>
-          Check that the local Roam server is running, then reload.
+          {web
+            ? "Check your connection and allow site storage, then reload."
+            : "Check that the local Roam server is running, then reload."}
         </p>
         <button className="mint" onClick={() => location.reload()}>
           Try again

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:web": "vite build --mode browser && node build-worker.mjs && node web-build.mjs",
     "build": "vite build && node build-worker.mjs",
     "start": "python3 server.py",
     "demo": "python3 server.py --demo"

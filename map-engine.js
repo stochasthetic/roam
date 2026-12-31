@@ -53,6 +53,7 @@ export function buildBoundariesGeoJSON(worldTopo, statesCoords) {
 
 let cachedAvailability = null;
 export async function probeArchives(origin = location.origin) {
+  if (import.meta.env?.MODE === "browser") return {};
   if (cachedAvailability) return cachedAvailability;
   try {
     const res = await fetch(`${origin}/maps/status`, { cache: "no-cache" });

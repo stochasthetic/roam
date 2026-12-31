@@ -75,3 +75,9 @@ Roam is an independent project. Google Maps and Timeline belong to Google.
 ## License
 
 The original Roam code is available under the [MIT License](LICENSE). Third-party data, imagery, fonts and dependencies retain their own licenses and attribution requirements. See Maps and credits above.
+
+## Browser edition
+
+Run `pnpm build:web` for a standalone static build. Serve only `dist/` on a dedicated HTTPS origin. The Pages redirect and discovery links are specific to Stochasthetic. The private Python build remains available with `pnpm build`.
+
+The browser edition reads JSON or selected JSON entries in Takeout ZIPs in a worker and stores records in IndexedDB. Files and extracted JSON are limited to 128 MiB each, and available memory may impose a lower limit. Use trusted exports. Keep the original safe. Clearing site data can lose the atlas. More → Clear local atlas deletes the imported records in this browser. Demo mode uses a separate fictional trip. No server sync or optional map archives are included. Review downloaded videos for sensitive places before sharing.

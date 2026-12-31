@@ -1,3 +1,4 @@
+const embeddedShell = null;
 const name = "roam-BUILD";
 const fontsCache = "roam-fonts-v1";
 const lazyCache = "roam-lazy-v1";
@@ -36,7 +37,8 @@ async function matchesIntegrity(response, integrity) {
   );
   const bytes = new Uint8Array(digest);
   let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i++)
+    binary += String.fromCharCode(bytes[i]);
   return btoa(binary) === expected;
 }
 
@@ -67,7 +69,16 @@ self.addEventListener("install", (event) =>
               return;
             }
           }
-          const response = await fetch(request(url, integrity));
+          const response =
+            embeddedShell && url === scopeUrl.href
+              ? new Response(embeddedShell.html, {
+                  headers: {
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Security-Policy": embeddedShell.policy,
+                    "Referrer-Policy": "no-referrer",
+                  },
+                })
+              : await fetch(request(url, integrity));
           if (!response.ok) throw new Error("Precache failed: " + url);
           await cache.put(url, response);
         }),
@@ -111,7 +122,8 @@ self.addEventListener("fetch", (event) => {
   if (event.request.headers.has("range")) return;
   const url = new URL(event.request.url);
   if (url.origin !== scopeUrl.origin) return;
-  if (bypassPaths.has(url.pathname) || url.pathname.endsWith(".pmtiles")) return;
+  if (bypassPaths.has(url.pathname) || url.pathname.endsWith(".pmtiles"))
+    return;
 
   if (url.pathname.startsWith(fontPrefix) && url.pathname.endsWith(".pbf")) {
     event.respondWith(
